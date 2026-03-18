@@ -17,6 +17,11 @@ export const metadata = {
   title: "MyCareer | Career Guidance Platform",
   description:
     "MyCareer is a career guidance platform with assessments, personalized recommendations, and practical growth planning across industries.",
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }) {
