@@ -16,6 +16,28 @@ bun dev
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
+## Gemini AI Setup
+
+This project now uses Gemini for all in-app AI features (assessment recommendations, refine actions, and chatbot panels).
+
+1. Add these variables to `.env.local`:
+
+```bash
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL_FALLBACKS=gemini-2.5-flash-lite,gemini-1.5-flash
+```
+
+2. Restart the dev server after updating env vars:
+
+```bash
+npm run dev
+```
+
+3. AI requests are handled server-side in `app/api/ai/chat/route.js`.
+	- The API key is never exposed to the browser.
+	- Client pages call `/api/ai/chat` through `app/lib/aiClient.js`.
+
 You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
