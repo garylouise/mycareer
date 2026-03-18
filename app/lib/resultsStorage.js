@@ -1,3 +1,8 @@
+import {
+  getScopedStorageItem,
+  setScopedStorageItem,
+} from "./userScopedStorage";
+
 const STORAGE_KEY = "mycareer_ai_results_v1";
 
 function normalizeSpecializationGuidance(input) {
@@ -98,16 +103,12 @@ export function normalizeRecommendations(input) {
   return input.slice(0, 5).map((item, index) => normalizeRecommendation(item, index));
 }
 
-export function saveGeneratedResults(input, options = {}) {
-  if (typeof window === "undefined") {
-    return;
-  }
-
+export async function saveGeneratedResults(input, options = {}) {
   const normalized = normalizeRecommendations(input);
   const specializationGuidance = normalizeSpecializationGuidance(options?.specializationGuidance);
   const targetField = String(options?.targetField || "None").trim() || "None";
 
-  window.localStorage.setItem(
+  await setScopedStorageItem(
     STORAGE_KEY,
     JSON.stringify({
       recommendations: normalized,
@@ -117,13 +118,13 @@ export function saveGeneratedResults(input, options = {}) {
   );
 }
 
-export function loadGeneratedResults() {
+export async function loadGeneratedResults() {
   if (typeof window === "undefined") {
     return [];
   }
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = await getScopedStorageItem(STORAGE_KEY);
     if (!raw) {
       return [];
     }
@@ -139,13 +140,13 @@ export function loadGeneratedResults() {
   }
 }
 
-export function loadSpecializationGuidance() {
+export async function loadSpecializationGuidance() {
   if (typeof window === "undefined") {
     return { targetField: "None", specializationGuidance: [] };
   }
 
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = await getScopedStorageItem(STORAGE_KEY);
     if (!raw) {
       return { targetField: "None", specializationGuidance: [] };
     }

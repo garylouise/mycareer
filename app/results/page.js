@@ -14,7 +14,16 @@ export default function ResultsPage() {
   const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
-    setGeneratedResults(loadGeneratedResults());
+    let isMounted = true;
+
+    const loadResults = async () => {
+      const results = await loadGeneratedResults();
+      if (isMounted) {
+        setGeneratedResults(results);
+      }
+    };
+
+    loadResults();
 
     const loadSaved = async () => {
       try {
@@ -26,6 +35,10 @@ export default function ResultsPage() {
     };
 
     loadSaved();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const displayedCareers = generatedResults.length ? generatedResults : careerRecommendations;

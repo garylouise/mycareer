@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import AIChatCard from "../components/AIChatCard";
 import { normalizeRecommendations, saveGeneratedResults } from "../lib/resultsStorage";
-
-const ASSESSMENT_DRAFT_KEY = "mycareer_assessment_draft_v1";
 
 const skillOptions = [
   "Problem Solving",
@@ -144,57 +142,6 @@ export default function AssessmentPage() {
       .map((item) => item.trim())
       .filter(Boolean);
 
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(ASSESSMENT_DRAFT_KEY);
-      if (!raw) {
-        return;
-      }
-
-      const draft = JSON.parse(raw);
-      setSelectedSkills(Array.isArray(draft.selectedSkills) ? draft.selectedSkills : []);
-      setSelectedInterests(Array.isArray(draft.selectedInterests) ? draft.selectedInterests : []);
-      setSelectedPreferences(Array.isArray(draft.selectedPreferences) ? draft.selectedPreferences : []);
-      setSelectedExperience(draft.selectedExperience || "");
-      setSelectedTargetField(draft.selectedTargetField || "None");
-      setCustomTargetField(draft.customTargetField || "");
-      setCustomSkills(draft.customSkills || "");
-      setCustomInterests(draft.customInterests || "");
-      setCustomPreferences(draft.customPreferences || "");
-      setCustomExperience(draft.customExperience || "");
-    } catch {
-      window.localStorage.removeItem(ASSESSMENT_DRAFT_KEY);
-    }
-  }, []);
-
-  useEffect(() => {
-    const payload = {
-      selectedSkills,
-      selectedInterests,
-      selectedPreferences,
-      selectedExperience,
-      selectedTargetField,
-      customTargetField,
-      customSkills,
-      customInterests,
-      customPreferences,
-      customExperience,
-    };
-
-    window.localStorage.setItem(ASSESSMENT_DRAFT_KEY, JSON.stringify(payload));
-  }, [
-    selectedSkills,
-    selectedInterests,
-    selectedPreferences,
-    selectedExperience,
-    selectedTargetField,
-    customTargetField,
-    customSkills,
-    customInterests,
-    customPreferences,
-    customExperience,
-  ]);
-
   const toggleListValue = (value, setter) => {
     setter((previous) =>
       previous.includes(value)
@@ -233,7 +180,7 @@ export default function AssessmentPage() {
 
       const normalized = normalizeRecommendations(Array.isArray(data?.recommendations) ? data.recommendations : []);
       setAiRecommendations(normalized);
-      saveGeneratedResults(normalized, {
+      await saveGeneratedResults(normalized, {
         targetField: customTargetField.trim() || selectedTargetField,
         specializationGuidance: Array.isArray(data?.specializationGuidance) ? data.specializationGuidance : [],
       });

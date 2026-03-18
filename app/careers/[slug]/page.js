@@ -33,8 +33,24 @@ export default function CareerDetailPage() {
   const [saveError, setSaveError] = useState("");
 
   useEffect(() => {
-    setGeneratedResults(loadGeneratedResults());
-    setIsHydrated(true);
+    let isMounted = true;
+
+    const loadResults = async () => {
+      const results = await loadGeneratedResults();
+
+      if (!isMounted) {
+        return;
+      }
+
+      setGeneratedResults(results);
+      setIsHydrated(true);
+    };
+
+    loadResults();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const allCareers = useMemo(() => {
